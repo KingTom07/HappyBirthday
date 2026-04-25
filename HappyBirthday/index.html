@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Happy Birthday</title>
+  <link href="https://fonts.googleapis.com/css2?family=Special+Elite&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      background: #fdf6ec;
+      overflow: hidden;
+    }
+
+    body {
+      display: flex;
+      align-items: stretch;
+      min-height: 100vh;
+      font-family: 'Special Elite', 'Courier New', monospace;
+    }
+
+    .left {
+      width: 38%;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .left svg {
+      width: 100%;
+      height: 100vh;
+    }
+
+    .divider {
+      width: 1px;
+      background: linear-gradient(to bottom, transparent 5%, #c8a96e55 30%, #c8a96e55 70%, transparent 95%);
+      align-self: stretch;
+      flex-shrink: 0;
+    }
+
+    .right {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 60px 64px 60px 56px;
+    }
+
+    .card-header {
+      font-size: clamp(1.6rem, 3vw, 2.6rem);
+      color: #5a3e1b;
+      letter-spacing: 0.02em;
+      line-height: 1.2;
+      margin-bottom: 36px;
+      min-height: 1.2em;
+    }
+
+    .card-body {
+      font-size: clamp(1rem, 1.6vw, 1.28rem);
+      color: #6b4c2a;
+      line-height: 1.9;
+      white-space: pre-wrap;
+      max-width: 52ch;
+      min-height: 2em;
+    }
+
+    .cursor {
+      display: inline-block;
+      color: #c8843a;
+      animation: blink 0.75s step-start infinite;
+    }
+    .cursor.hidden { display: none; }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0; }
+    }
+
+    /* ── Envelope / splash screen ── */
+    #splash {
+      position: fixed;
+      inset: 0;
+      background: #fdf6ec;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      cursor: pointer;
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+    #splash.away {
+      opacity: 0;
+      transform: scale(1.04);
+      pointer-events: none;
+    }
+
+    .envelope-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 36px;
+      animation: floatUp 3s ease-in-out infinite;
+    }
+
+    @keyframes floatUp {
+      0%, 100% { transform: translateY(0); }
+      50%       { transform: translateY(-10px); }
+    }
+
+    /* SVG envelope */
+    .envelope-wrap svg {
+      width: min(220px, 50vw);
+      filter: drop-shadow(0 8px 24px #c8a96e44);
+    }
+
+    .splash-hint {
+      font-family: 'Special Elite', 'Courier New', monospace;
+      font-size: clamp(0.85rem, 2vw, 1.05rem);
+      color: #b08850;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.5; }
+      50%       { opacity: 1; }
+    }
+
+    /* Label above card */
+    #card-label {
+      position: fixed;
+      top: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: 'Special Elite', 'Courier New', monospace;
+      font-size: clamp(1rem, 2vw, 1.3rem);
+      color: #b08850;
+      letter-spacing: 0.18em;
+      opacity: 0;
+      transition: opacity 0.9s ease 0.3s;
+      z-index: 10;
+      pointer-events: none;
+    }
+    #card-label.visible { opacity: 1; }
+
+    /* Label below card */
+    #card-footer {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: 'Special Elite', 'Courier New', monospace;
+      font-size: clamp(1rem, 2vw, 1.3rem);
+      color: #b08850;
+      letter-spacing: 0.18em;
+      opacity: 0;
+      transition: opacity 0.9s ease 0.3s;
+      z-index: 10;
+      pointer-events: none;
+    }
+    #card-footer.visible { opacity: 1; }
+
+    /* Card hidden until splash gone */
+    #card {
+      display: flex;
+      align-items: stretch;
+      min-height: 100vh;
+      width: 100%;
+      opacity: 0;
+      transition: opacity 0.9s ease 0.3s;
+    }
+    #card.visible { opacity: 1; }
+  </style>
+</head>
+<body>
+
+  <!-- SPLASH -->
+  <div id="splash">
+    <div class="envelope-wrap">
+      <svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg">
+        <!-- Envelope body -->
+        <rect x="4" y="30" width="192" height="106" rx="6" fill="#fff8ee" stroke="#c8a96e" stroke-width="3"/>
+        <!-- Envelope flap (closed) -->
+        <path d="M4 30 L100 88 L196 30 Z" fill="#f5e8cc" stroke="#c8a96e" stroke-width="2.5" stroke-linejoin="round"/>
+        <!-- Bottom fold lines -->
+        <path d="M4 136 L72 80" fill="none" stroke="#c8a96e" stroke-width="1.8" opacity="0.5"/>
+        <path d="M196 136 L128 80" fill="none" stroke="#c8a96e" stroke-width="1.8" opacity="0.5"/>
+        <!-- Small wax seal -->
+        <circle cx="100" cy="82" r="12" fill="#c8843a" stroke="#a0622a" stroke-width="1.5"/>
+        <text x="100" y="87" text-anchor="middle" font-size="13" fill="#fdf6ec" font-family="serif">♥</text>
+      </svg>
+      <span class="splash-hint">tap to open &nbsp;·&nbsp; or press enter</span>
+    </div>
+  </div>
+
+  <!-- CARD -->
+  <div id="card-label">Darlin x</div>
+  <div id="card-footer">love you,</div>
+  <div id="card">
+  <div class="left">
+    <svg viewBox="0 0 260 900" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMax meet">
+
+      <!-- Stem -->
+      <path d="M130 870 C128 820, 125 760, 127 700 C129 640, 133 590, 130 530 C127 470, 122 410, 128 340 C131 300, 133 270, 130 230"
+        fill="none" stroke="#4a7c3f" stroke-width="8" stroke-linecap="round"
+        style="filter: drop-shadow(1px 2px 2px #2e5a2688)"/>
+
+      <!-- Stem texture -->
+      <path d="M129 650 C131 645, 132 638, 130 632" fill="none" stroke="#3d6b34" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
+      <path d="M128 550 C130 544, 131 537, 129 531" fill="none" stroke="#3d6b34" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
+      <path d="M129 440 C131 434, 132 427, 130 421" fill="none" stroke="#3d6b34" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
+
+      <!-- Left leaf (lower) -->
+      <path d="M128 680 C105 660, 68 640, 52 610 C44 595, 50 575, 70 572 C90 569, 112 590, 127 615"
+        fill="#4f8c44" stroke="#3a6b33" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M127 615 C105 600, 72 587, 58 571" fill="none" stroke="#3d6b34" stroke-width="1.2" stroke-linecap="round" opacity="0.6"/>
+
+      <!-- Right leaf (upper) -->
+      <path d="M130 490 C152 468, 192 450, 208 420 C216 405, 210 385, 190 384 C170 383, 148 402, 131 428"
+        fill="#4f8c44" stroke="#3a6b33" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M131 428 C153 415, 186 400, 202 385" fill="none" stroke="#3d6b34" stroke-width="1.2" stroke-linecap="round" opacity="0.6"/>
+
+      <!-- Small left leaf -->
+      <path d="M129 370 C112 355, 88 342, 78 322 C73 312, 78 300, 92 300 C106 300, 120 316, 129 335"
+        fill="#57964c" stroke="#3a6b33" stroke-width="2" stroke-linejoin="round"/>
+
+      <!-- BLOOM -->
+      <g transform="translate(130, 175)">
+        <!-- Petals — alternating sizes for hand-drawn feel -->
+        <ellipse rx="13" ry="38" fill="#f5c518" stroke="#d4a017" stroke-width="1.5" transform="rotate(0)     translate(0,-58)" opacity="0.85"/>
+        <ellipse rx="11" ry="34" fill="#f7cc20" stroke="#d4a017" stroke-width="1.2" transform="rotate(22.5)  translate(0,-56)" opacity="0.8"/>
+        <ellipse rx="13" ry="38" fill="#f5c518" stroke="#d4a017" stroke-width="1.5" transform="rotate(45)    translate(0,-58)" opacity="0.85"/>
+        <ellipse rx="11" ry="34" fill="#f7cc20" stroke="#d4a017" stroke-width="1.2" transform="rotate(67.5)  translate(0,-56)" opacity="0.8"/>
+        <ellipse rx="13" ry="38" fill="#f5c518" stroke="#d4a017" stroke-width="1.5" transform="rotate(90)    translate(0,-58)" opacity="0.85"/>
+        <ellipse rx="11" ry="34" fill="#f7cc20" stroke="#d4a017" stroke-width="1.2" transform="rotate(112.5) translate(0,-56)" opacity="0.8"/>
+        <ellipse rx="13" ry="38" fill="#f5c518" stroke="#d4a017" stroke-width="1.5" transform="rotate(135)   translate(0,-58)" opacity="0.85"/>
+        <ellipse rx="11" ry="34" fill="#f7cc20" stroke="#d4a017" stroke-width="1.2" transform="rotate(157.5) translate(0,-56)" opacity="0.8"/>
+        <ellipse rx="13" ry="38" fill="#f5c518" stroke="#d4a017" stroke-width="1.5" transform="rotate(180)   translate(0,-58)" opacity="0.85"/>
+        <ellipse rx="11" ry="34" fill="#f7cc20" stroke="#d4a017" stroke-width="1.2" transform="rotate(202.5) translate(0,-56)" opacity="0.8"/>
+        <ellipse rx="13" ry="38" fill="#f5c518" stroke="#d4a017" stroke-width="1.5" transform="rotate(225)   translate(0,-58)" opacity="0.85"/>
+        <ellipse rx="11" ry="34" fill="#f7cc20" stroke="#d4a017" stroke-width="1.2" transform="rotate(247.5) translate(0,-56)" opacity="0.8"/>
+        <ellipse rx="13" ry="38" fill="#f5c518" stroke="#d4a017" stroke-width="1.5" transform="rotate(270)   translate(0,-58)" opacity="0.85"/>
+        <ellipse rx="11" ry="34" fill="#f7cc20" stroke="#d4a017" stroke-width="1.2" transform="rotate(292.5) translate(0,-56)" opacity="0.8"/>
+        <ellipse rx="13" ry="38" fill="#f5c518" stroke="#d4a017" stroke-width="1.5" transform="rotate(315)   translate(0,-58)" opacity="0.85"/>
+        <ellipse rx="11" ry="34" fill="#f7cc20" stroke="#d4a017" stroke-width="1.2" transform="rotate(337.5) translate(0,-56)" opacity="0.8"/>
+
+        <!-- Centre disc -->
+        <circle r="40" fill="#3b1f0a" stroke="#2a1506" stroke-width="2"/>
+        <!-- Seed dots — outer ring -->
+        <circle cx="0"   cy="-22" r="3.2" fill="#5a3215" opacity="0.9"/>
+        <circle cx="14"  cy="-17" r="3.2" fill="#5a3215" opacity="0.9"/>
+        <circle cx="22"  cy="-5"  r="3.2" fill="#5a3215" opacity="0.9"/>
+        <circle cx="19"  cy="10"  r="3.2" fill="#5a3215" opacity="0.9"/>
+        <circle cx="8"   cy="21"  r="3.2" fill="#5a3215" opacity="0.9"/>
+        <circle cx="-8"  cy="21"  r="3.2" fill="#5a3215" opacity="0.9"/>
+        <circle cx="-19" cy="10"  r="3.2" fill="#5a3215" opacity="0.9"/>
+        <circle cx="-22" cy="-5"  r="3.2" fill="#5a3215" opacity="0.9"/>
+        <circle cx="-14" cy="-17" r="3.2" fill="#5a3215" opacity="0.9"/>
+        <!-- Seed dots — inner ring -->
+        <circle cx="0"   cy="-11" r="2.5" fill="#6b3f1e" opacity="0.8"/>
+        <circle cx="10"  cy="-6"  r="2.5" fill="#6b3f1e" opacity="0.8"/>
+        <circle cx="11"  cy="5"   r="2.5" fill="#6b3f1e" opacity="0.8"/>
+        <circle cx="4"   cy="12"  r="2.5" fill="#6b3f1e" opacity="0.8"/>
+        <circle cx="-4"  cy="12"  r="2.5" fill="#6b3f1e" opacity="0.8"/>
+        <circle cx="-11" cy="5"   r="2.5" fill="#6b3f1e" opacity="0.8"/>
+        <circle cx="-10" cy="-6"  r="2.5" fill="#6b3f1e" opacity="0.8"/>
+        <!-- Centre dot -->
+        <circle cx="0"   cy="0"   r="2.5" fill="#7a4a25" opacity="0.9"/>
+        <!-- Subtle highlight -->
+        <circle cx="-10" cy="-10" r="7"   fill="#5c2e0e" opacity="0.3"/>
+      </g>
+
+
+    </svg>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="right">
+    <div class="card-header" id="header"></div>
+    <div class="card-body"   id="body"></div>
+    <span class="cursor"     id="cursor">|</span>
+  </div>
+  </div> <!-- /card -->
+
+  <script>
+    const HEADER = "Happy Birthday Darlin x 🌻";
+
+    // ── Add your message between the backticks below ──────────────
+    const MESSAGE = `Thought I would write this for whenever i'm not here. You really are the most special woman I know. You are so incredibly patient, funny and genuinely care for me. We have had a lot of stress thrown at us and I wouldn't want to go through it with anyone other than my gorgeous girlfriend and bestfriend. Happy Birthday and I'm looking forward to carry on our probation period.`;
+    // ─────────────────────────────────────────────────────────────
+
+    const headerEl = document.getElementById('header');
+    const bodyEl   = document.getElementById('body');
+    const cursorEl = document.getElementById('cursor');
+
+    const HEADER_SPEED = 120;
+    const PAUSE        = 1200;
+    const BODY_SPEED   = 80;
+
+    function typeText(el, text, speed) {
+      return new Promise(resolve => {
+        let i = 0;
+        el.appendChild(cursorEl);
+        const id = setInterval(() => {
+          el.insertBefore(document.createTextNode(text[i]), cursorEl);
+          i++;
+          if (i >= text.length) { clearInterval(id); resolve(); }
+        }, speed);
+      });
+    }
+
+    async function run() {
+      headerEl.appendChild(cursorEl);
+      await typeText(headerEl, HEADER, HEADER_SPEED);
+      await new Promise(r => setTimeout(r, PAUSE));
+      bodyEl.appendChild(cursorEl);
+      await typeText(bodyEl, MESSAGE, BODY_SPEED);
+      await new Promise(r => setTimeout(r, 600));
+      cursorEl.classList.add('hidden');
+    }
+
+    const splash      = document.getElementById('splash');
+    const card        = document.getElementById('card');
+    const cardLabel   = document.getElementById('card-label');
+    const cardFooter  = document.getElementById('card-footer');
+
+    function openCard() {
+      splash.classList.add('away');
+      card.classList.add('visible');
+      cardLabel.classList.add('visible');
+      cardFooter.classList.add('visible');
+      setTimeout(run, 500);
+    }
+
+    splash.addEventListener('click', openCard);
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') openCard();
+    });
+  </script>
+
+</body>
+</html>
